@@ -9,6 +9,11 @@ import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.Header
 import retrofit2.http.POST
+import model.CreateLoanRequest
+import model.LoanActionRequest
+import model.LoanDetailResponse
+import model.LoanListResponse
+import retrofit2.http.PATCH
 
 interface ApiService {
 
@@ -26,4 +31,44 @@ interface ApiService {
     suspend fun getProfile(
         @Header("Authorization") bearerToken: String
     ): Response<ProfileResponse>
+
+    // --- LOANS ---
+    @POST("api/loans")
+    suspend fun createLoan(
+        @Header("Authorization") bearerToken: String,
+        @Body request: CreateLoanRequest
+    ): Response<LoanDetailResponse>
+
+    @GET("api/loans")
+    suspend fun getAllLoans(
+        @Header("Authorization") bearerToken: String,
+        @Query("status") status: String? = null
+    ): Response<LoanListResponse>
+
+    @GET("api/loans/{id}")
+    suspend fun getLoanById(
+        @Header("Authorization") bearerToken: String,
+        @Path("id") id: String
+    ): Response<LoanDetailResponse>
+
+    @PATCH("api/loans/{id}/approve")
+    suspend fun approveLoan(
+        @Header("Authorization") bearerToken: String,
+        @Path("id") id: String,
+        @Body request: LoanActionRequest = LoanActionRequest()
+    ): Response<LoanDetailResponse>
+
+    @PATCH("api/loans/{id}/reject")
+    suspend fun rejectLoan(
+        @Header("Authorization") bearerToken: String,
+        @Path("id") id: String,
+        @Body request: LoanActionRequest
+    ): Response<LoanDetailResponse>
+
+    @PATCH("api/loans/{id}/cancel")
+    suspend fun cancelLoan(
+        @Header("Authorization") bearerToken: String,
+        @Path("id") id: String
+    ): Response<LoanDetailResponse>
 }
+
