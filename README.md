@@ -19,3 +19,17 @@ Berikut adalah linimasa pengembangan proyek **EventGears** yang direkonstruksi s
 **🗓️ Pertemuan 11 (23 November 2026 - 3 Desember 2026)**
 - **Revisi Arsitektur Backend & Finalisasi Diagram SRS (v0.2)**: Pembaruan rancangan sistem dari akses Supabase langsung ke REST API mandiri **Express.js (Node.js, JWT & bcrypt)** dengan database **PostgreSQL (Supabase)**, penyusunan *Use Case Diagram*, *6 Activity Diagram*, serta *Physical ERD/RAT* 4 tabel utama (`users`, `equipments`, `loan_requests`, `return_verifications`).
 - **Skema Database & Inisialisasi Backend Express.js**: Penambahan skrip migrasi tabel PostgreSQL (`backend/schema.sql`) beserta struktur awal server REST API Express.js (`backend/package.json`, `backend/.env.example`, `backend/src/server.js`).
+
+🗓️ Pertemuan 12 (4 Desember 2026 - 17 Desember 2026)
+
+**Backend REST API (`0094_API_EventGears`)**
+- **Modul 1 — Autentikasi JWT & RBAC:** Pembuatan middleware verifikasi JWT & pembatasan hak akses (`src/middlewares/authMiddleware.js`), serta controller & route autentikasi (`register`, `login`, `GET /api/auth/me`) menggunakan `bcrypt` dan `jsonwebtoken`.
+- **Modul 2 — Katalog & Manajemen Inventaris Alat:** Pembuatan CRUD inventaris alat (`src/controllers/equipmentController.js`, `src/routes/equipmentRoutes.js`) dengan dukungan filter pencarian nama (`?search=`), kategori (`?category=`), serta validasi stok khusus Admin.
+- **Modul 3 — Pengajuan & Persetujuan Peminjaman:** Pembuatan endpoint `loan_requests` (`src/controllers/loanController.js`, `src/routes/loanRoutes.js`) untuk pengajuan, pembatalan `PENDING`, penolakan, dan persetujuan (*Approve*) menggunakan transaksi database atomik (`BEGIN`/`COMMIT`/`ROLLBACK`) yang otomatis mengurangi `available_stock`.
+- **Modul 4 — Verifikasi Pengembalian Alat & Seeding Database:** Pembuatan endpoint verifikasi pengembalian (`src/controllers/returnController.js`, `src/routes/returnRoutes.js`) dengan pemulihan stok otomatis untuk kondisi `BAIK`/`RUSAK_RINGAN`, penambahan skrip data awal (`database/seed.js`), serta dokumentasi API pada `README.md`.
+
+**Android Studio (`0094_EventGears`)**
+- **Konfigurasi Jaringan & Model Data Autentikasi:** Penambahan izin `INTERNET` dan `usesCleartextTraffic="true"` pada `AndroidManifest.xml`, serta pembaruan data class autentikasi (`User.kt`, `LoginRequest`, `RegisterRequest`, `AuthResponse`, `ProfileResponse`).
+- **Lapisan Network & Session Management:** Pembuatan `SessionManager.kt` (`SharedPreferences`) untuk penyimpanan token JWT dan role pengguna, serta konfigurasi `RetrofitClient.kt` (base URL `http://10.0.2.2:3000/`) dan `ApiService.kt` untuk endpoint autentikasi.
+- **Repository & ViewModel Autentikasi:** Pembuatan `AuthRepository.kt` (penghubung `ApiService` dengan `SessionManager` beserta *error parsing* JSON) dan `AuthViewModel.kt` dengan manajemen *state* `AuthUiState` (`Idle`, `Loading`, `Success`, `Error`).
+- **Antarmuka & Navigasi Autentikasi:** Pembuatan layar `LoginScreen.kt` dan `RegisterScreen.kt` (Material 3 Compose dengan pilihan peran `USER` / `ADMIN`), serta konfigurasi alur navigasi pada `AppNavigation.kt` dan `MainActivity.kt` (auto-login berbasis sesi token).
