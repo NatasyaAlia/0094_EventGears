@@ -1,26 +1,62 @@
-package com.example.eventgears.model
+package model
 
-enum class RentalStatus(val value: String) {
-    PENDING("PENDING"),
-    APPROVED("APPROVED"),
-    REJECTED("REJECTED"),
-    RETURNED("RETURNED");
+import com.google.gson.annotations.SerializedName
 
-    companion object {
-        fun fromString(status: String?): RentalStatus =
-            entries.find { it.value.equals(status, ignoreCase = true) } ?: PENDING
-    }
+enum class RentalStatus {
+    PENDING,
+    APPROVED,
+    REJECTED,
+    RETURNED,
+    CANCELLED
 }
 
 data class RentalRequest(
-    val id: Long = 0L,
-    val equipmentId: Long,
-    val borrowerId: String,
-    val eventName: String,
+    val id: String,
+    @SerializedName("user_id")
+    val userId: String? = null,
+    @SerializedName("user_name")
+    val userName: String? = null,
+    @SerializedName("equipment_id")
+    val equipmentId: String,
+    @SerializedName("equipment_name")
+    val equipmentName: String? = null,
     val quantity: Int,
+    @SerializedName("borrow_date")
     val borrowDate: String,
+    @SerializedName("return_date")
     val returnDate: String,
-    val permitFilePath: String? = null,
-    val status: String = RentalStatus.PENDING.value,
+    val purpose: String? = null,
+    val status: String = "PENDING",
+    @SerializedName("admin_note")
+    val adminNote: String? = null,
+    @SerializedName("created_at")
     val createdAt: String? = null
+)
+
+data class LoanListResponse(
+    val status: String,
+    val total: Int = 0,
+    val data: List<RentalRequest> = emptyList()
+)
+
+data class LoanDetailResponse(
+    val status: String,
+    val message: String? = null,
+    val data: RentalRequest? = null
+)
+
+data class CreateLoanRequest(
+    @SerializedName("equipment_id")
+    val equipmentId: String,
+    val quantity: Int,
+    @SerializedName("borrow_date")
+    val borrowDate: String,
+    @SerializedName("return_date")
+    val returnDate: String,
+    val purpose: String
+)
+
+data class LoanActionRequest(
+    @SerializedName("admin_note")
+    val adminNote: String? = null
 )
