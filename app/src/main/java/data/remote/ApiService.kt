@@ -14,6 +14,9 @@ import model.LoanActionRequest
 import model.LoanDetailResponse
 import model.LoanListResponse
 import retrofit2.http.PATCH
+import model.CreateReturnRequest
+import model.ReturnDetailResponse
+import model.ReturnListResponse
 
 interface ApiService {
 
@@ -70,5 +73,16 @@ interface ApiService {
         @Header("Authorization") bearerToken: String,
         @Path("id") id: String
     ): Response<LoanDetailResponse>
+
+    @POST("api/returns")
+    suspend fun verifyReturn(
+        @Header("Authorization") bearerToken: String,
+        @Body request: CreateReturnRequest
+    ): Response<ReturnDetailResponse>
+
+    @GET("api/returns")
+    suspend fun getAllReturns(
+        @Header("Authorization") bearerToken: String
+    ): Response<ReturnListResponse>
 }
 
