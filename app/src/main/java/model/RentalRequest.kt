@@ -26,9 +26,15 @@ data class RentalRequest(
     @SerializedName("return_date")
     val returnDate: String,
     val purpose: String? = null,
+    @SerializedName("permit_file_path")
+    val permitFilePath: String? = null,
     val status: String = "PENDING",
     @SerializedName("admin_note")
     val adminNote: String? = null,
+    @SerializedName("return_notes")
+    val returnNotes: String? = null,
+    @SerializedName("return_condition")
+    val returnCondition: String? = null,
     @SerializedName("created_at")
     val createdAt: String? = null
 )
@@ -53,7 +59,9 @@ data class CreateLoanRequest(
     val borrowDate: String,
     @SerializedName("return_date")
     val returnDate: String,
-    val purpose: String
+    val purpose: String,
+    @SerializedName("permit_file_path")
+    val permitFilePath: String? = null
 )
 
 data class LoanActionRequest(
