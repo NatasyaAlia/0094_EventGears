@@ -117,7 +117,8 @@ fun LoanListScreen(
                         q.isBlank() ||
                                 (loan.equipmentName?.lowercase()?.contains(q) == true) ||
                                 (loan.purpose?.lowercase()?.contains(q) == true) ||
-                                (loan.userName?.lowercase()?.contains(q) == true)
+                                (loan.userName?.lowercase()?.contains(q) == true) ||
+                                (loan.adminNote?.lowercase()?.contains(q) == true)
                     }
                     if (filtered.isEmpty()) {
                         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -151,7 +152,7 @@ private fun LoanCard(
             .clickable(onClick = onClick),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
-        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -185,6 +186,23 @@ private fun LoanCard(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+            }
+
+            val noteText = loan.adminNote?.takeIf { it.isNotBlank() }
+            if (noteText != null || loan.status == "APPROVED" || loan.status == "REJECTED" || loan.status == "RETURNED") {
+                Surface(
+                    color = MaterialTheme.colorScheme.secondaryContainer,
+                    shape = MaterialTheme.shapes.small,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(
+                        text = "Catatan Admin: ${noteText ?: "-"}",
+                        style = MaterialTheme.typography.bodySmall,
+                        fontWeight = FontWeight.Medium,
+                        color = MaterialTheme.colorScheme.onSecondaryContainer,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                    )
+                }
             }
         }
     }
