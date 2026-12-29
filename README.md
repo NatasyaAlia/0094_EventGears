@@ -33,7 +33,15 @@ Berikut adalah linimasa pengembangan proyek **EventGears** yang direkonstruksi s
 - **Lapisan Network & Session Management:** Pembuatan `SessionManager.kt` (`SharedPreferences`) untuk penyimpanan token JWT dan role pengguna, serta konfigurasi `RetrofitClient.kt` (base URL `http://10.0.2.2:3000/`) dan `ApiService.kt` untuk endpoint autentikasi.
 - **Repository & ViewModel Autentikasi:** Pembuatan `AuthRepository.kt` (penghubung `ApiService` dengan `SessionManager` beserta *error parsing* JSON) dan `AuthViewModel.kt` dengan manajemen *state* `AuthUiState` (`Idle`, `Loading`, `Success`, `Error`).
 - **Antarmuka & Navigasi Autentikasi:** Pembuatan layar `LoginScreen.kt` dan `RegisterScreen.kt` (Material 3 Compose dengan pilihan peran `USER` / `ADMIN`), serta konfigurasi alur navigasi pada `AppNavigation.kt` dan `MainActivity.kt` (auto-login berbasis sesi token).
-## Update Terakhir
+
+## Update 
 - Rapikan riwayat commit ke identitas `NatasyaAlia` untuk repositori kerja sama sebelumnya.
 - Lanjutkan integrasi dan pengujian **EventGears** (`com.example.eventgears`) dengan REST API (`http://192.168.1.17:3000/api`).
 - Catatan debugging Logcat: investigasi crash `SIGABRT` pada `RenderThread` (mode grafis emulator/clean install), format tanggal `YYYY-MM-DD`, serta penyelarasan kolom `loan_requests` (`borrow_date`, `admin_notes`).
+
+
+## Pembaruan Terakhir (29 Desember 2026)
+- **Model (`RentalRequest.kt`)**: Memindahkan field `return_notes` dan `return_condition` ke dalam `data class RentalRequest` (sebelumnya keliru berada di `CreateLoanRequest`).
+- **Daftar Peminjaman (`LoanListScreen.kt`)**: Menghapus duplikasi kode dalam satu file, menambahkan pencarian untuk `returnNotes` dan `returnCondition`, serta menampilkan label catatan dinamis (**Catatan Pengembalian** saat status `RETURNED`, **Catatan Admin** untuk status lainnya).
+- **Detail Peminjaman (`DetailLoanScreen.kt`)**: Menambahkan `StatusInfoBanner`, kartu catatan verifikasi pengembalian, serta helper `internal` `LoanDatePickerDialog`, `validateLoanDateRange`, `todayStartUtcMillis`, dan `formatUtcMillisToIsoDate` untuk validasi rentang tanggal pinjam/kembali.
+- **Autentikasi (`LoginScreen.kt`)**: Mengembalikan kode `LoginScreen` yang sebelumnya tertimpa `LoanListScreen` (penyebab error `Conflicting overloads`), menyesuaikannya dengan `authViewModel.uiState` serta `resetState()`, dan menghapus `@OptIn` yang tidak diperlukan.
