@@ -1,4 +1,4 @@
-package ui.screen
+﻿package ui.screen
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -27,6 +27,8 @@ import ui.viewmodel.EquipmentViewModel
 fun HomeScreen(
     userName: String,
     isAdmin: Boolean,
+    canSwitchMode: Boolean = false,
+    onSwitchModeClick: () -> Unit = {},
     viewModel: EquipmentViewModel,
     onEquipmentClick: (String) -> Unit,
     onAddEquipmentClick: () -> Unit,
@@ -85,6 +87,18 @@ fun HomeScreen(
                 .padding(innerPadding)
                 .padding(horizontal = 16.dp)
         ) {
+            // Tombol pindah mode khusus untuk akun Admin
+            if (canSwitchMode) {
+                FilledTonalButton(
+                    onClick = onSwitchModeClick,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 4.dp)
+                ) {
+                    Text(if (isAdmin) "Mode Pinjam (Panitia)" else "Kembali ke Mode Admin")
+                }
+            }
+
             // Tombol navigasi cepat ke Peminjaman & Pengembalian
             Row(
                 modifier = Modifier
@@ -224,6 +238,7 @@ private fun EquipmentCard(
                     label = { Text(equipment.category, style = MaterialTheme.typography.labelSmall) }
                 )
             }
+
 
             if (!equipment.description.isNullOrBlank()) {
                 Spacer(modifier = Modifier.height(4.dp))
