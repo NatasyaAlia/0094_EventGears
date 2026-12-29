@@ -49,10 +49,7 @@ class AuthViewModel(private val repository: AuthRepository) : ViewModel() {
             _uiState.value = AuthUiState.Error("Nama lengkap, email, dan password wajib diisi.")
             return
         }
-        if (role == "ADMIN" && adminCode.isNullOrBlank()) {
-            _uiState.value = AuthUiState.Error("Kode registrasi Admin wajib diisi.")
-            return
-        }
+
 
         viewModelScope.launch {
             _uiState.value = AuthUiState.Loading

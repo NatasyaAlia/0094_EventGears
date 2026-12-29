@@ -82,7 +82,7 @@ class EquipmentRepository(
         return try {
             val response = apiService.deleteEquipment(getBearerToken(), id)
             if (response.isSuccessful && response.body() != null) {
-                Result.success(response.body()!!.message)
+                Result.success(response.body()?.message ?: "Alat berhasil dihapus.")
             } else {
                 val msg = parseErrorMessage(response.errorBody()?.string(), "Gagal menghapus alat.")
                 Result.failure(Exception(msg))
@@ -96,7 +96,7 @@ class EquipmentRepository(
         if (errorBody.isNullOrBlank()) return fallback
         return try {
             JSONObject(errorBody).optString("message", fallback)
-        } catch (e: Exception) {
+        } catch (_: Exception) {
             fallback
         }
     }

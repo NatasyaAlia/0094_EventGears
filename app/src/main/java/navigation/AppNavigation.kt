@@ -1,7 +1,10 @@
 package navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -64,6 +67,9 @@ fun AppNavigation(sessionManager: SessionManager) {
     val loanViewModel: LoanViewModel = viewModel(factory = LoanViewModel.provideFactory(loanRepository))
     val returnViewModel: ReturnViewModel = viewModel(factory = ReturnViewModel.provideFactory(returnRepository))
 
+    // State untuk Admin berpindah ke mode Pinjam (Panitia) sementara tanpa logout
+    var isBorrowMode by remember { mutableStateOf(false) }
+
     val startDestination = if (!sessionManager.getToken().isNullOrBlank()) Routes.HOME else Routes.LOGIN
 
     NavHost(
@@ -72,8 +78,9 @@ fun AppNavigation(sessionManager: SessionManager) {
     ) {
         composable(Routes.LOGIN) {
             LoginScreen(
-                viewModel = authViewModel,
+                authViewModel = authViewModel,
                 onLoginSuccess = {
+                    isBorrowMode = false
                     navController.navigate(Routes.HOME) {
                         popUpTo(Routes.LOGIN) { inclusive = true }
                     }
@@ -88,6 +95,7 @@ fun AppNavigation(sessionManager: SessionManager) {
             RegisterScreen(
                 viewModel = authViewModel,
                 onRegisterSuccess = {
+                    isBorrowMode = false
                     navController.navigate(Routes.HOME) {
                         popUpTo(Routes.LOGIN) { inclusive = true }
                     }
@@ -97,18 +105,22 @@ fun AppNavigation(sessionManager: SessionManager) {
         }
 
         composable(Routes.HOME) {
-            val isAdmin = sessionManager.getUserRole().equals("ADMIN", ignoreCase = true)
+            val isRealAdmin = sessionManager.getUserRole().equals("ADMIN", ignoreCase = true)
+            val effectiveIsAdmin = isRealAdmin && !isBorrowMode
             val userName = sessionManager.getUserName() ?: "Pengguna"
 
             HomeScreen(
                 userName = userName,
-                isAdmin = isAdmin,
+                isAdmin = effectiveIsAdmin,
+                canSwitchMode = isRealAdmin,
+                onSwitchModeClick = { isBorrowMode = !isBorrowMode },
                 viewModel = equipmentViewModel,
                 onEquipmentClick = { id -> navController.navigate(Routes.detailEquipment(id)) },
                 onAddEquipmentClick = { navController.navigate(Routes.formEquipment()) },
                 onNavigateToLoans = { navController.navigate(Routes.LOAN_LIST) },
                 onNavigateToReturns = { navController.navigate(Routes.RETURN_HISTORY) },
                 onLogout = {
+                    isBorrowMode = false
                     sessionManager.clearSession()
                     navController.navigate(Routes.LOGIN) {
                         popUpTo(Routes.HOME) { inclusive = true }
@@ -122,11 +134,12 @@ fun AppNavigation(sessionManager: SessionManager) {
             arguments = listOf(navArgument("equipmentId") { type = NavType.StringType })
         ) { backStackEntry ->
             val equipmentId = backStackEntry.arguments?.getString("equipmentId") ?: return@composable
-            val isAdmin = sessionManager.getUserRole().equals("ADMIN", ignoreCase = true)
+            val isRealAdmin = sessionManager.getUserRole().equals("ADMIN", ignoreCase = true)
+            val effectiveIsAdmin = isRealAdmin && !isBorrowMode
 
             DetailEquipmentScreen(
                 equipmentId = equipmentId,
-                isAdmin = isAdmin,
+                isAdmin = effectiveIsAdmin,
                 viewModel = equipmentViewModel,
                 onNavigateBack = { navController.popBackStack() },
                 onEditClick = { id -> navController.navigate(Routes.formEquipment(id)) },
@@ -166,9 +179,10 @@ fun AppNavigation(sessionManager: SessionManager) {
         }
 
         composable(Routes.LOAN_LIST) {
-            val isAdmin = sessionManager.getUserRole().equals("ADMIN", ignoreCase = true)
+            val isRealAdmin = sessionManager.getUserRole().equals("ADMIN", ignoreCase = true)
+            val effectiveIsAdmin = isRealAdmin && !isBorrowMode
             LoanListScreen(
-                isAdmin = isAdmin,
+                isAdmin = effectiveIsAdmin,
                 loanViewModel = loanViewModel,
                 onNavigateBack = { navController.popBackStack() },
                 onLoanClick = { loanId -> navController.navigate(Routes.detailLoan(loanId)) }
@@ -180,10 +194,11 @@ fun AppNavigation(sessionManager: SessionManager) {
             arguments = listOf(navArgument("loanId") { type = NavType.StringType })
         ) { backStackEntry ->
             val loanId = backStackEntry.arguments?.getString("loanId") ?: return@composable
-            val isAdmin = sessionManager.getUserRole().equals("ADMIN", ignoreCase = true)
+            val isRealAdmin = sessionManager.getUserRole().equals("ADMIN", ignoreCase = true)
+            val effectiveIsAdmin = isRealAdmin && !isBorrowMode
             DetailLoanScreen(
                 loanId = loanId,
-                isAdmin = isAdmin,
+                isAdmin = effectiveIsAdmin,
                 loanViewModel = loanViewModel,
                 onNavigateBack = { navController.popBackStack() },
                 onVerifyReturnClick = { id -> navController.navigate(Routes.formReturn(id)) }

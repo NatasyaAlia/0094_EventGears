@@ -23,6 +23,9 @@ import ui.viewmodel.ReturnActionUiState
 import ui.viewmodel.ReturnViewModel
 import java.io.File
 import java.io.FileOutputStream
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -170,11 +173,13 @@ fun FormReturnScreen(
                         return@Button
                     }
                     localError = null
+                    val todayDate = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
                     returnViewModel.verifyReturn(
                         CreateReturnRequest(
-                            loanId = loanId,
+                            loanRequestId = loanId,
+                            actualReturnDate = todayDate,
                             returnCondition = returnCondition,
-                            damageNotes = damageNotes.trim().ifBlank { null },
+                            notes = damageNotes.trim().ifBlank { null },
                             proofPhotoPath = savedPhotoPath
                         )
                     )

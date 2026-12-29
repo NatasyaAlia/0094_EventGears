@@ -1,14 +1,19 @@
 package ui.screen
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import model.EquipmentRequest
@@ -62,9 +67,20 @@ fun FormEquipmentScreen(
     }
 
     Scaffold(
+        containerColor = Color(0xFFEFF6FF),
         topBar = {
             TopAppBar(
-                title = { Text(if (isEditMode) "Edit Peralatan" else "Tambah Peralatan") },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    titleContentColor = Color.White,
+                    navigationIconContentColor = Color.White
+                ),
+                title = {
+                    Text(
+                        text = if (isEditMode) "Edit Peralatan" else "Tambah Peralatan",
+                        fontWeight = FontWeight.Bold
+                    )
+                },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Kembali")
@@ -77,113 +93,223 @@ fun FormEquipmentScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .padding(20.dp)
+                .padding(horizontal = 16.dp, vertical = 12.dp)
                 .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            OutlinedTextField(
-                value = name,
-                onValueChange = { name = it },
-                label = { Text("Nama Peralatan") },
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth()
-            )
-
-            Text(text = "Kategori", style = MaterialTheme.typography.labelLarge)
-            Row(
+            Card(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                shape = RoundedCornerShape(16.dp),
+                colors = CardDefaults.cardColors(containerColor = Color.White),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.25f))
             ) {
-                categories.take(3).forEach { cat ->
-                    FilterChip(
-                        selected = category == cat,
-                        onClick = { category = cat },
-                        label = { Text(cat) }
+                Column(
+                    modifier = Modifier.padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Text(
+                        text = "Informasi Alat",
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+
+                    OutlinedTextField(
+                        value = name,
+                        onValueChange = { name = it },
+                        label = { Text("Nama Peralatan") },
+                        singleLine = true,
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+
+                    Text(
+                        text = "Kategori",
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        categories.take(3).forEach { cat ->
+                            val isSelected = category == cat
+                            FilterChip(
+                                selected = isSelected,
+                                onClick = { category = cat },
+                                label = { Text(cat) },
+                                leadingIcon = if (isSelected) {
+                                    {
+                                        Icon(
+                                            Icons.Default.Check,
+                                            contentDescription = null,
+                                            modifier = Modifier.size(16.dp)
+                                        )
+                                    }
+                                } else null,
+                                shape = RoundedCornerShape(50),
+                                colors = FilterChipDefaults.filterChipColors(
+                                    selectedContainerColor = MaterialTheme.colorScheme.primary,
+                                    selectedLabelColor = Color.White,
+                                    selectedLeadingIconColor = Color.White
+                                )
+                            )
+                        }
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        categories.drop(3).forEach { cat ->
+                            val isSelected = category == cat
+                            FilterChip(
+                                selected = isSelected,
+                                onClick = { category = cat },
+                                label = { Text(cat) },
+                                leadingIcon = if (isSelected) {
+                                    {
+                                        Icon(
+                                            Icons.Default.Check,
+                                            contentDescription = null,
+                                            modifier = Modifier.size(16.dp)
+                                        )
+                                    }
+                                } else null,
+                                shape = RoundedCornerShape(50),
+                                colors = FilterChipDefaults.filterChipColors(
+                                    selectedContainerColor = MaterialTheme.colorScheme.primary,
+                                    selectedLabelColor = Color.White,
+                                    selectedLeadingIconColor = Color.White
+                                )
+                            )
+                        }
+                    }
+
+                    OutlinedTextField(
+                        value = totalStockText,
+                        onValueChange = { input ->
+                            if (input.all { it.isDigit() }) {
+                                totalStockText = input
+                            }
+                        },
+                        label = { Text("Total Stok") },
+                        singleLine = true,
+                        shape = RoundedCornerShape(12.dp),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+
+                    if (isEditMode) {
+                        OutlinedTextField(
+                            value = availableStockText,
+                            onValueChange = { input ->
+                                if (input.all { it.isDigit() }) {
+                                    availableStockText = input
+                                }
+                            },
+                            label = { Text("Stok Tersedia") },
+                            singleLine = true,
+                            shape = RoundedCornerShape(12.dp),
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
+
+                    Text(
+                        text = "Kondisi",
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        conditions.forEach { cond ->
+                            val isSelected = condition == cond
+                            FilterChip(
+                                selected = isSelected,
+                                onClick = { condition = cond },
+                                label = { Text(cond) },
+                                shape = RoundedCornerShape(50),
+                                colors = FilterChipDefaults.filterChipColors(
+                                    selectedContainerColor = MaterialTheme.colorScheme.primary,
+                                    selectedLabelColor = Color.White
+                                )
+                            )
+                        }
+                    }
+
+                    OutlinedTextField(
+                        value = description,
+                        onValueChange = { description = it },
+                        label = { Text("Deskripsi (Opsional)") },
+                        minLines = 3,
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier.fillMaxWidth()
                     )
                 }
             }
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                categories.drop(3).forEach { cat ->
-                    FilterChip(
-                        selected = category == cat,
-                        onClick = { category = cat },
-                        label = { Text(cat) }
-                    )
-                }
-            }
-
-            OutlinedTextField(
-                value = totalStockText,
-                onValueChange = { totalStockText = it },
-                label = { Text("Total Stok") },
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                modifier = Modifier.fillMaxWidth()
-            )
-
-            if (isEditMode) {
-                OutlinedTextField(
-                    value = availableStockText,
-                    onValueChange = { availableStockText = it },
-                    label = { Text("Stok Tersedia") },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    modifier = Modifier.fillMaxWidth()
-                )
-            }
-
-            Text(text = "Kondisi", style = MaterialTheme.typography.labelLarge)
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                conditions.forEach { cond ->
-                    FilterChip(
-                        selected = condition == cond,
-                        onClick = { condition = cond },
-                        label = { Text(cond) }
-                    )
-                }
-            }
-
-            OutlinedTextField(
-                value = description,
-                onValueChange = { description = it },
-                label = { Text("Deskripsi (Opsional)") },
-                minLines = 3,
-                modifier = Modifier.fillMaxWidth()
-            )
 
             localError?.let {
-                Text(text = it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                Surface(
+                    color = MaterialTheme.colorScheme.errorContainer,
+                    shape = RoundedCornerShape(10.dp),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(
+                        text = it,
+                        color = MaterialTheme.colorScheme.onErrorContainer,
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.padding(12.dp)
+                    )
+                }
             }
             if (actionState is EquipmentActionUiState.Error) {
-                Text(
-                    text = (actionState as EquipmentActionUiState.Error).message,
-                    color = MaterialTheme.colorScheme.error,
-                    style = MaterialTheme.typography.bodySmall
-                )
+                Surface(
+                    color = MaterialTheme.colorScheme.errorContainer,
+                    shape = RoundedCornerShape(10.dp),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(
+                        text = (actionState as EquipmentActionUiState.Error).message,
+                        color = MaterialTheme.colorScheme.onErrorContainer,
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.padding(12.dp)
+                    )
+                }
             }
-
-            Spacer(modifier = Modifier.height(8.dp))
 
             Button(
                 onClick = {
+                    val trimmedName = name.trim()
                     val totalStock = totalStockText.toIntOrNull()
                     val availableStock = availableStockText.toIntOrNull()
-                    if (name.isBlank() || totalStock == null || totalStock <= 0) {
-                        localError = "Nama alat dan total stok (> 0) wajib diisi."
-                        return@Button
+
+                    when {
+                        trimmedName.isEmpty() -> {
+                            localError = "Nama peralatan wajib diisi."
+                            return@Button
+                        }
+                        totalStockText.isBlank() || !totalStockText.all { it.isDigit() } || totalStock == null || totalStock <= 0 -> {
+                            localError = "Total stok wajib diisi angka bulat lebih dari 0 (tanpa huruf atau simbol)."
+                            return@Button
+                        }
+                        isEditMode && (availableStockText.isBlank() || !availableStockText.all { it.isDigit() } || availableStock == null) -> {
+                            localError = "Stok tersedia wajib diisi angka bulat (tanpa huruf atau simbol)."
+                            return@Button
+                        }
+                        isEditMode && availableStock != null && availableStock > totalStock -> {
+                            localError = "Stok tersedia tidak boleh melebihi total stok."
+                            return@Button
+                        }
                     }
+
                     localError = null
                     val request = EquipmentRequest(
-                        name = name.trim(),
+                        name = trimmedName,
                         category = category,
                         description = description.trim().ifBlank { null },
-                        totalStock = totalStock,
+                        totalStock = totalStock!!,
                         availableStock = if (isEditMode) availableStock else totalStock,
                         condition = condition
                     )
@@ -194,12 +320,26 @@ fun FormEquipmentScreen(
                     }
                 },
                 enabled = actionState !is EquipmentActionUiState.Loading,
+                shape = RoundedCornerShape(14.dp),
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(50.dp)
             ) {
-                Text(if (isEditMode) "Simpan Perubahan" else "Tambah Peralatan")
+                if (actionState is EquipmentActionUiState.Loading) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(20.dp),
+                        strokeWidth = 2.dp,
+                        color = Color.White
+                    )
+                } else {
+                    Text(
+                        text = if (isEditMode) "Simpan Perubahan" else "Tambah Peralatan",
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
             }
+
+            Spacer(modifier = Modifier.height(12.dp))
         }
     }
 }

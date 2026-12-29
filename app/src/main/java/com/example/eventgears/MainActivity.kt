@@ -10,7 +10,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
 import data.lokal.SessionManager
 import navigation.AppNavigation
-import com.example.eventgears.ui.theme.EventGearsTheme
+import ui.theme.EventGearsTheme
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
