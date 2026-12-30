@@ -45,3 +45,10 @@ Berikut adalah linimasa pengembangan proyek **EventGears** yang direkonstruksi s
 - **Daftar Peminjaman (`LoanListScreen.kt`)**: Menghapus duplikasi kode dalam satu file, menambahkan pencarian untuk `returnNotes` dan `returnCondition`, serta menampilkan label catatan dinamis (**Catatan Pengembalian** saat status `RETURNED`, **Catatan Admin** untuk status lainnya).
 - **Detail Peminjaman (`DetailLoanScreen.kt`)**: Menambahkan `StatusInfoBanner`, kartu catatan verifikasi pengembalian, serta helper `internal` `LoanDatePickerDialog`, `validateLoanDateRange`, `todayStartUtcMillis`, dan `formatUtcMillisToIsoDate` untuk validasi rentang tanggal pinjam/kembali.
 - **Autentikasi (`LoginScreen.kt`)**: Mengembalikan kode `LoginScreen` yang sebelumnya tertimpa `LoanListScreen` (penyebab error `Conflicting overloads`), menyesuaikannya dengan `authViewModel.uiState` serta `resetState()`, dan menghapus `@OptIn` yang tidak diperlukan.
+
+## Pembaruan Terakhir (Finish)
+
+- **Penyeragaman UI Tema Royal Blue:** Seluruh layar utama (`HomeScreen`, `DetailEquipmentScreen`, `LoanListScreen`, `DetailLoanScreen`, `FormLoanScreen`, `FormEquipmentScreen`, dan `ReturnHistoryScreen`) sudah menggunakan tema Royal Blue (`#1E40AF` – `#2563EB`) dengan latar biru lembut (`#EFF6FF`), kartu putih bersih, dan format tanggal yang lebih rapi.
+- **Integrasi Gambar Peralatan Lokal:** Menambahkan aset gambar ke `res/drawable/` (`ht.png`, `kamera.png`, `layarproyektor.png`, `lighting.png`, `proyektor.png`, `soundportable.png`) dan menyesuaikan logika pemetaan `getEquipmentImageRes` di `HomeScreen.kt` (termasuk perbaikan konflik kata `"lighting"` vs `"ht"`).
+- **Penyederhanaan Filter Status Peminjaman:** Menghapus chip filter **Dibatalkan** (`CANCELLED`) di `LoanListScreen.kt` sehingga filter yang tampil menjadi **Semua**, **Menunggu**, **Disetujui**, **Ditolak**, dan **Dikembalikan**.
+- **Finalisasi & Pengujian:** Seluruh fitur utama (inventaris, pengajuan peminjaman, persetujuan/penolakan admin, verifikasi pengembalian, serta *switch mode* Admin ↔ Panitia) sudah diuji dan berjalan sesuai SRS.
