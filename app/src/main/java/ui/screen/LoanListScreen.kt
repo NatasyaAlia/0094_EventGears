@@ -61,13 +61,7 @@ private fun getStatusStyle(status: String): StatusStyle = when (status.uppercase
         bgUnselected = Color(0xFFE3F2FD),
         textUnselected = Color(0xFF0D47A1)
     )
-    "CANCELLED" -> StatusStyle(
-        label = "Dibatalkan",
-        bgSelected = Color(0xFF616161),
-        textSelected = Color.White,
-        bgUnselected = Color(0xFFF5F5F5),
-        textUnselected = Color(0xFF424242)
-    )
+
     else -> StatusStyle(
         label = "Semua",
         bgSelected = Color(0xFF2563EB),
@@ -89,7 +83,7 @@ fun LoanListScreen(
     var selectedStatus by remember { mutableStateOf("Semua") }
     var searchQuery by remember { mutableStateOf("") }
 
-    val statuses = listOf("Semua", "PENDING", "APPROVED", "REJECTED", "RETURNED", "CANCELLED")
+    val statuses = listOf("Semua", "PENDING", "APPROVED", "REJECTED", "RETURNED")
 
     LaunchedEffect(Unit) {
         loanViewModel.loadLoans(selectedStatus)
